@@ -1,0 +1,592 @@
+/* KD Nieruchomosci (agent9) - main.css
+   Ladowany asynchronicznie (preload + onload, inc/enqueue.php). Nad zgieciem
+   rysuje critical.css; tu jest wszystko ponizej. Zasady wygladu:
+   ostre katy, zlote linie 1 px, ramki "dom" z sygnetu KD, kremowe i grafitowe
+   pasy na przemian, zadnych cieni pod kartami. */
+
+/* ---------- Sekcje ---------- */
+/* content-visibility: przegladarka nie liczy ukladu sekcji poza ekranem
+   (_STANDARD/12 5.9). Kotwice obsluguje main.js (klasa av-cv-off). */
+.av-sec{content-visibility:auto;contain-intrinsic-size:auto 900px}
+.av-cv-off .av-sec{content-visibility:visible}
+[id]{scroll-margin-top:calc(var(--av-nav-h) + 12px)}
+
+.av-shead{max-width:780px;margin-bottom:clamp(2rem,4vw,3.25rem)}
+.av-shead .av-h2{margin-bottom:1rem}
+.av-shead--center{margin-inline:auto;text-align:center}
+.av-shead--center .av-eyebrow{justify-content:center}
+.av-shead--center .av-lead{margin-inline:auto}
+
+.av-prose{color:var(--av-ink-soft);max-width:64ch}
+.av-prose p+p,.av-prose p+ul,.av-prose ul+p{margin-top:1rem}
+.av-prose strong{color:var(--av-ink);font-weight:600}
+
+/* Wejscie elementow: krotko (0,6 s), start przy wjezdzie w ekran, tylko
+   opacity i transform. Bez JS i przy "ogranicz ruch" - od razu widoczne. */
+@keyframes av-rise{from{opacity:0;transform:translate3d(0,18px,0)}to{opacity:1;transform:none}}
+[data-av-reveal].is-in{animation:av-rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:var(--av-d,0ms)}
+
+/* ---------- Karta i formularz ---------- */
+.av-card{background:var(--av-surface);color:var(--av-ink);padding:clamp(1.5rem,3vw,2.25rem);border-top:3px solid var(--av-accent)}
+.av-card__title{font:400 1.5rem/1.2 var(--av-font-head);margin-bottom:1.25rem}
+
+.av-form{display:grid;gap:1rem}
+.av-field{display:grid;gap:.35rem}
+.av-field__label{font-size:.82rem;font-weight:600;letter-spacing:.02em}
+.av-field__opt{font-weight:400;color:var(--av-ink-soft)}
+.av-field input,.av-field textarea{width:100%;min-height:50px;padding:.75rem .9rem;background:#fff;border:1px solid var(--av-line);
+  border-radius:0;font-size:1rem;line-height:1.4;transition:border-color .2s,box-shadow .2s}
+.av-field textarea{min-height:100px;resize:vertical}
+.av-field input::placeholder,.av-field textarea::placeholder{color:#8a8173}
+.av-field input:focus,.av-field textarea:focus{outline:none;border-color:var(--av-accent-ink);box-shadow:0 0 0 3px rgba(196,160,101,.35)}
+.av-field--invalid input,.av-field--invalid textarea{border-color:var(--av-error)}
+.av-field__err{font-size:.8rem;color:var(--av-error)}
+.av-field__err:empty{display:none}
+.av-consent{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.65rem;font-size:.8rem;line-height:1.5;color:var(--av-ink-soft);cursor:pointer}
+.av-consent input{width:20px;height:20px;margin:.05rem 0 0;accent-color:var(--av-ink)}
+.av-consent a{color:var(--av-ink)}
+.av-consent .av-field__err{grid-column:1/-1}
+.av-form__note{font-size:.72rem;line-height:1.5;color:var(--av-ink-soft)}
+.av-form__proof{font-size:.82rem;color:var(--av-ink-soft)}
+.av-form__status{font-size:.92rem;font-weight:600;line-height:1.45}
+.av-form__status:empty{display:none}
+.av-form__status[data-state="ok"]{color:var(--av-success)}
+.av-form__status[data-state="err"]{color:var(--av-error)}
+/* Turnstile: pole ma wysokosc 0, dopoki widget nie powstanie po pierwszym
+   dotknieciu formularza (main.js dodaje .is-ready). Rosnie POD polami. */
+.av-turnstile{max-height:0;overflow:hidden;opacity:0;transition:max-height .3s,opacity .3s}
+.av-turnstile.is-ready,.av-turnstile:not(:empty){max-height:200px;opacity:1}
+.av-turnstile iframe{max-width:100%}
+
+/* ---------- Formularz pod hero (#wycena) ---------- */
+.av-leadsec__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,480px);gap:clamp(2rem,5vw,5rem);align-items:center}
+.av-leadsec .av-h2{margin-bottom:1rem;max-width:22ch}
+.av-ticks{display:grid;gap:.85rem;margin-top:1.75rem}
+.av-ticks li{display:flex;gap:.8rem;align-items:flex-start}
+.av-ticks .av-ico{margin-top:.2em;color:var(--av-highlight)}
+.av-leadsec__call{display:flex;align-items:center;gap:1.1rem;margin-top:2rem;padding-top:1.35rem;border-top:1px solid var(--av-line-dark);color:var(--av-on-dark-soft)}
+/* Mala ramka "dom" z osoba przy numerze telefonu (F1 formularz, F4 FAQ; 1.3.0).
+   multiply zamienia biale tlo sesji w kamienny kolor ramki, jak w hero. */
+.av-mini{flex:none;width:84px;aspect-ratio:4/5}
+.av-mini--lg{width:104px}
+.av-mini img{width:100%;height:100%;object-fit:cover;object-position:center top;mix-blend-mode:multiply}
+.av-leadsec__call a{display:inline-block;margin-left:.35em;font:500 1.45rem/1.2 var(--av-font-body);color:var(--av-highlight);text-decoration:none}
+.av-leadsec__call a:hover{text-decoration:underline}
+
+/* ---------- Wizja (#o-nas) ---------- */
+.av-wizja__grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr);grid-template-areas:"aside photo" "body photo";
+  column-gap:clamp(2rem,6vw,6rem);row-gap:2.5rem;align-items:start}
+.av-wizja__aside{grid-area:aside}
+.av-wizja__body{grid-area:body}
+.av-wizja__quote{padding:1.25rem 0 1.25rem 1.75rem;border-left:1px solid var(--av-lime)}
+.av-wizja__quote p{font:400 clamp(1.35rem,2.2vw,1.9rem)/1.38 var(--av-font-head)}
+.av-wizja__quote p::before{content:"\201E"}
+.av-wizja__quote p::after{content:"\201D"}
+.av-wizja__quote footer{margin-top:1.25rem;font-size:.76rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--av-accent-ink)}
+/* Zdjecie wlascicielki przy biurku w ramce "dom" pod cytatem (Z2, 1.1.0). */
+.av-wizja__photo{grid-area:photo;justify-self:end;width:min(100%,440px);aspect-ratio:4/5;margin-top:3.5rem}
+.av-wizja__photo img{width:100%;height:100%;object-fit:cover;object-position:center top;mix-blend-mode:multiply}
+.av-wizja__body .av-h2{margin-bottom:1.5rem}
+.av-sign{display:flex;align-items:center;gap:1rem;margin-top:2rem;padding-top:1.25rem;border-top:1px solid var(--av-line);max-width:24rem}
+.av-sign p{display:grid;gap:.15rem}
+.av-sign__mark{flex:none;width:52px;color:var(--av-lime)}
+.av-sign__name{font:400 1.55rem/1.2 var(--av-font-head)}
+.av-sign__role{font-size:.85rem;color:var(--av-ink-soft)}
+/* A2: sygnet "rysuje sie", gdy wjedzie w ekran (main.js dodaje .is-in). */
+.av-sign__mark.is-in .av-sygnet--draw path,.av-404__mark .av-sygnet--draw path{animation:av-draw .9s .1s cubic-bezier(.45,0,.2,1) both}
+.av-values{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.5rem,3vw,3rem);margin-top:clamp(3rem,6vw,5rem);counter-reset:none}
+.av-values__item{padding-top:1.35rem;border-top:1px solid var(--av-ink)}
+.av-values__num{display:block;margin-bottom:.75rem;font:600 .85rem/1 var(--av-font-body);letter-spacing:.14em;color:var(--av-accent-ink)}
+.av-values__item .av-h4{margin-bottom:.5rem}
+.av-values__item p{font-size:.97rem;color:var(--av-ink-soft)}
+
+/* ---------- Mocne strony ---------- */
+.av-strong__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--av-line);border:1px solid var(--av-line)}
+.av-strong__item{position:relative;padding:clamp(1.5rem,3vw,2.4rem);background:var(--av-surface-alt);transition:background-color .25s}
+.av-strong__item:hover{background:var(--av-surface)}
+.av-strong__num{display:block;margin-bottom:1.2rem;font:400 2.3rem/1 var(--av-font-head);color:var(--av-lime)}
+.av-strong__item .av-h4{margin-bottom:.6rem}
+.av-strong__item p{font-size:.96rem;color:var(--av-ink-soft)}
+/* F2 (1.3.0): zdjecie z oferty obok naglowka, ze zlota linia w srodku jak karty "Sprzedane". */
+.av-strong__top.has-photo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(2rem,5vw,4.5rem);align-items:end;
+  margin-bottom:clamp(2rem,4vw,3.25rem)}
+.av-strong__top.has-photo .av-shead{margin-bottom:0}
+.av-strong__photo{position:relative;overflow:hidden;aspect-ratio:3/2;background:var(--av-surface-dark-alt)}
+.av-strong__photo img{width:100%;height:100%;object-fit:cover}
+.av-strong__photo::after{content:"";position:absolute;inset:10px;border:1px solid rgba(201,168,106,.6);pointer-events:none}
+/* F2b: piktogram po lewej, cyfra rzymska mniejsza po prawej. Kreski rysuja sie
+   po kolei (--p z av_pikto()), gdy punkt wjedzie w ekran. */
+.av-strong__mark{display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;margin-bottom:1.2rem}
+.av-strong__mark .av-strong__num{margin-bottom:0}
+.av-pikto{flex:none;width:54px;height:54px;color:var(--av-accent-ink)}
+.av-pikto+.av-strong__num{font-size:1.45rem}
+.av-pikto path{stroke-dasharray:1;stroke-dashoffset:0}
+.av-strong__item.is-in .av-pikto path{animation:av-draw .8s calc(var(--p,0) * 120ms + 200ms) cubic-bezier(.45,0,.2,1) both}
+
+/* ---------- Porownanie: przelacznik ---------- */
+.av-vs__box{max-width:1080px;margin-inline:auto}
+.av-vs__switch{position:relative;display:grid;grid-template-columns:1fr 1fr;width:min(100%,520px);margin:0 auto 1.75rem;
+  padding:4px;border:1px solid var(--av-ink);background:var(--av-surface)}
+.av-vs__tab{position:relative;z-index:1;min-height:50px;padding:.5rem 1rem;border:0;background:none;font-weight:600;font-size:.95rem;cursor:pointer;transition:color .3s}
+.av-vs__knob{position:absolute;z-index:0;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);background:var(--av-ink-soft);
+  transition:transform .35s cubic-bezier(.3,.7,.2,1),background-color .35s}
+.av-vs__box:not(.is-ready) .av-vs__knob{display:none}
+.av-vs__box.is-ready .av-vs__tab[aria-selected="true"]{color:var(--av-surface)}
+.av-vs__box[data-state="kd"] .av-vs__knob{transform:translate3d(100%,0,0);background:var(--av-ink)}
+.av-vs__box[data-state="kd"] .av-vs__tab--kd{color:var(--av-highlight)}
+.av-vs__panels{display:grid}
+.av-vs__box:not(.is-ready) .av-vs__panel+.av-vs__panel{margin-top:1.5rem}
+/* Oba panele w jednej komorce siatki: wysokosc = wyzszy z nich, przelaczenie nie przesuwa strony. */
+.av-vs__box.is-ready .av-vs__panel{grid-area:1/1;transition:opacity .35s,visibility 0s}
+.av-vs__box.is-ready .av-vs__panel:not(.is-active){opacity:0;visibility:hidden;transition:opacity .35s,visibility 0s .35s}
+.av-vs__panel{padding:clamp(1.4rem,3.5vw,2.75rem);border:1px solid var(--av-line);background:var(--av-surface-alt);color:var(--av-ink-soft)}
+.av-vs__panel--kd{background:var(--av-surface-dark);border-color:var(--av-surface-dark);color:var(--av-on-dark-soft)}
+.av-vs__summary{margin-bottom:1.4rem;font:400 clamp(1.2rem,2vw,1.5rem)/1.35 var(--av-font-head);color:var(--av-ink)}
+.av-vs__panel--kd .av-vs__summary{color:var(--av-on-dark)}
+.av-vs__mode{display:block;margin-bottom:.55rem;font:600 .72rem/1.3 var(--av-font-body);letter-spacing:.2em;text-transform:uppercase;color:var(--av-accent-ink)}
+.av-vs__panel--kd .av-vs__mode{color:var(--av-highlight)}
+.av-vs__row{display:grid;grid-template-columns:minmax(0,190px) 26px minmax(0,1fr);gap:1rem;align-items:start;padding:1rem 0;border-top:1px solid var(--av-line)}
+.av-vs__panel--kd .av-vs__row{border-top-color:var(--av-line-dark)}
+.av-vs__stage{font-weight:600;font-size:.88rem;color:var(--av-ink)}
+.av-vs__panel--kd .av-vs__stage{color:var(--av-on-dark)}
+.av-vs__mark{display:flex;justify-content:center;padding-top:.15rem;color:var(--av-error)}
+.av-vs__panel--kd .av-vs__mark{color:var(--av-highlight)}
+.av-vs__text{font-size:.97rem}
+.av-vs__cta{margin-top:2rem;text-align:center}
+/* F3 (1.3.0): kolumna ze zdjeciem scenariusza. Obraz lezy absolutnie, wiec
+   wysokosc panelu wyznaczaja wiersze, a zdjecie tylko ja wypelnia. */
+.av-vs__panel.has-media{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);padding:0}
+.av-vs__panel.has-media .av-vs__body{padding:clamp(1.4rem,3.5vw,2.75rem)}
+.av-vs__media{position:relative;margin:0;overflow:hidden;background:var(--av-surface-dark-alt)}
+.av-vs__media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.av-vs__panel--kd .av-vs__media::after{content:"";position:absolute;inset:10px;border:1px solid rgba(201,168,106,.6);pointer-events:none}
+/* 1.12.0 (jak ESTIO 1.6.0): to samo zdjecie z oferty w obu zakladkach - "sam" wyszarzone
+   i przygaszone, "z KD" w pelnym kolorze (zmiana widoczna przy przelaczeniu). */
+.av-vs__panel--alone .av-vs__media img{filter:grayscale(1) brightness(.88) contrast(.92)}
+/* Przed / po (1.6.0, z ESTIO 1.1.0): "po" pod spodem, "przed" przycinane do --ba.
+   Zarejestrowana wlasciwosc pozwala animowac suwak: po przelaczeniu zakladki
+   (.is-anim z main.js) jedzie ze srodka na pozycje startowa panelu. */
+@property --ba{syntax:"<percentage>";inherits:true;initial-value:50%}
+.av-ba{--ba:50%;user-select:none;-webkit-user-select:none}
+.av-vs__panel.is-anim .av-ba{animation:av-ba-jedz .8s cubic-bezier(.3,.7,.2,1)}
+@keyframes av-ba-jedz{from{--ba:50%}}
+.av-ba__before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--ba)) 0 0)}
+.av-ba__before img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.av-ba::before{content:"";position:absolute;z-index:2;top:0;bottom:0;left:var(--ba);width:2px;margin-left:-1px;background:var(--av-on-dark);pointer-events:none}
+.av-ba__handle{position:absolute;z-index:3;top:50%;left:var(--ba);display:flex;align-items:center;justify-content:center;gap:2px;
+  width:46px;height:46px;transform:translate(-50%,-50%);background:var(--av-accent);color:var(--av-on-accent);
+  box-shadow:0 6px 20px rgba(0,0,0,.35);pointer-events:none;transition:transform .2s}
+.av-ba__handle .av-ico{width:16px;height:16px}
+.av-ba:hover .av-ba__handle{transform:translate(-50%,-50%) scale(1.08)}
+.av-ba__tag{position:absolute;z-index:2;top:18px;padding:.35rem .65rem;font:600 .68rem/1 var(--av-font-body);letter-spacing:.18em;text-transform:uppercase;pointer-events:none}
+.av-ba__tag--before{left:18px;background:rgba(28,26,23,.8);color:var(--av-on-dark)}
+.av-ba__tag--after{right:18px;background:var(--av-accent);color:var(--av-on-accent)}
+.av-ba__range{position:absolute;z-index:4;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.av-ba:has(.av-ba__range:focus-visible) .av-ba__handle{outline:2px solid var(--av-highlight);outline-offset:3px}
+.av-vs__panel--kd .av-ba::after{z-index:2}
+/* Suwak potrzebuje szerszego kadru niz pojedyncze zdjecie (320 px). */
+@media (min-width:761px){.av-vs__panel.has-media:has(.av-ba){grid-template-columns:minmax(0,440px) minmax(0,1fr)}}
+@media (max-width:760px){
+  .av-vs__panel.has-media{grid-template-columns:minmax(0,1fr)}
+  .av-vs__media{aspect-ratio:16/10}
+  .av-vs__media.av-ba{aspect-ratio:4/5;max-height:70vh}
+}
+@media (max-width:640px){
+  .av-vs__row{grid-template-columns:22px minmax(0,1fr);gap:.25rem .75rem}
+  .av-vs__mark{grid-row:1/3;padding-top:.1rem}
+  .av-vs__stage{grid-column:2}
+  .av-vs__text{grid-column:2}
+  .av-vs__tab{font-size:.85rem;padding:.5rem}
+}
+
+/* ---------- Proces: linia z przystankami ---------- */
+.av-line__stops{position:relative;display:grid;grid-template-columns:repeat(var(--av-stops,6),minmax(0,1fr));gap:clamp(1rem,2vw,1.75rem)}
+.av-line__stops::before,.av-line__stops::after{content:"";position:absolute;left:0;right:0;top:calc(2.6rem + 8px);height:1px;background:var(--av-line)}
+.av-line__stops::after{height:2px;margin-top:-.5px;background:var(--av-lime);transform-origin:0 50%}
+.av-line__stops.is-armed::after{transform:scaleX(0);transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.av-line__stops.is-armed.is-on::after{transform:none}
+.av-line__stop{position:relative}
+.av-line__num{display:block;height:2.6rem;font:500 1.9rem/1 var(--av-font-body);letter-spacing:-.01em;color:var(--av-accent-ink)}
+.av-line__dot{position:relative;z-index:1;display:block;width:17px;height:17px;margin-bottom:1.4rem;background:var(--av-lime);border:2px solid var(--av-lime);transform:rotate(45deg)}
+.av-line__title{margin-bottom:.5rem;font:400 1.22rem/1.25 var(--av-font-head)}
+.av-line__text{font-size:.92rem;color:var(--av-ink-soft)}
+.av-line__stops.is-armed .av-line__stop{opacity:.3;transform:translate3d(0,10px,0);transition:opacity .45s,transform .45s;transition-delay:calc(var(--av-i,0) * 70ms)}
+.av-line__stops.is-armed .av-line__dot{background:var(--av-surface);transition:background-color .45s;transition-delay:calc(var(--av-i,0) * 70ms + 150ms)}
+.av-line__stops.is-armed.is-on .av-line__stop{opacity:1;transform:none}
+.av-line__stops.is-armed.is-on .av-line__dot{background:var(--av-lime)}
+/* A5: zloty romb przejezdza raz po linii razem z jej wypelnieniem (.8 s, ta sama krzywa).
+   Opakowanie na cala dlugosc linii, romb na jego koncu: translate -100% -> 0. */
+.av-line__wrap{position:relative}
+.av-line__tram{display:none;position:absolute;z-index:2;left:0;right:0;top:calc(2.6rem + 8px);height:0;pointer-events:none}
+.av-line__tram i{position:absolute;right:-1px;top:-7px;width:14px;height:14px;background:var(--av-accent-ink);transform:rotate(45deg);box-shadow:0 0 0 3px var(--av-surface)}
+.av-line__stops.is-armed~.av-line__tram{display:block;transform:translate3d(-100%,0,0);transition:transform .8s cubic-bezier(.3,.7,.2,1)}
+.av-line__stops.is-armed.is-on~.av-line__tram{transform:none}
+.av-line__cta{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:clamp(2.5rem,5vw,3.5rem)}
+/* Ilustracje przystankow (1.3.1): pod linia, nad tytulem. Zapalaja sie razem
+   z przystankiem (opacity calego <li>), wiec nie potrzebuja wlasnej animacji. */
+.av-line__art{max-width:200px;margin:-.4rem 0 1rem}
+.av-line__art img{display:block;width:100%;height:auto}
+@media (max-width:1100px){
+  .av-line__stops{grid-template-columns:minmax(0,1fr);gap:1.75rem;padding-left:2.75rem;max-width:640px}
+  .av-line__stops::before,.av-line__stops::after{left:8px;right:auto;top:.6rem;bottom:.6rem;width:1px;height:auto}
+  .av-line__stops::after{width:2px;margin:0 0 0 -.5px;transform-origin:50% 0}
+  .av-line__stops.is-armed::after{transform:scaleY(0)}
+  .av-line__tram{left:8px;right:auto;top:.6rem;bottom:.6rem;width:0;height:auto}
+  .av-line__tram i{right:auto;top:auto;bottom:-1px;left:-7px}
+  .av-line__stops.is-armed~.av-line__tram{transform:translate3d(0,-100%,0)}
+  .av-line__dot{position:absolute;left:-2.75rem;top:.3rem;margin:0}
+  .av-line__num{height:auto;margin-bottom:.2rem;font-size:1.05rem;letter-spacing:.1em}
+  /* Telefon: ilustracja po prawej obok tekstu, nie nad nim - szesc obrazkow
+     jeden pod drugim wydluzyloby strone o kilka ekranow. */
+  .av-line__stop.has-art{display:grid;grid-template-columns:minmax(0,1fr) 112px;column-gap:1rem;align-items:start}
+  .av-line__stop.has-art>*{grid-column:1}
+  .av-line__stop.has-art .av-line__art{grid-column:2;grid-row:1/span 3;max-width:none;margin:0}
+}
+
+/* ---------- Zespol ---------- */
+/* 1.8.0: zdjecie grupowe obok naglowka, zlota linia w srodku jak "Mocne strony". */
+.av-team__top.has-photo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:clamp(2rem,5vw,4.5rem);align-items:end;
+  margin-bottom:clamp(2rem,4vw,3.25rem)}
+.av-team__top.has-photo .av-shead{margin-bottom:0}
+.av-team__group{position:relative;overflow:hidden;aspect-ratio:3/2;background:var(--av-surface-alt)}
+.av-team__group img{width:100%;height:100%;object-fit:cover;object-position:center top}
+.av-team__group::after{content:"";position:absolute;inset:10px;border:1px solid rgba(201,168,106,.6);pointer-events:none}
+/* 1.10.0 "bottom": pas pod portretami, kadr na twarze. 1.10.2: osobny plik 21:9 (boki dorysowane w Higgsfield), wiec kadr nie tnie pan. */
+.av-team__group--bottom{aspect-ratio:21/9}
+/* 1.10.4: oprawa jak w hero (critical.css .av-hero__outline/.av-hero__sygnet). */
+.av-team{overflow-x:clip}
+.av-team__groupbox{position:relative;margin:clamp(3rem,6vw,5rem) 16px 0 0}
+.av-team__groupbox .av-team__group{z-index:1}
+.av-team__outline{position:absolute;z-index:0;top:-16px;left:16px;width:100%;height:100%;overflow:visible;pointer-events:none}
+.av-team__outline rect{fill:none;stroke:var(--av-lime);stroke-width:1.2;stroke-dasharray:1;stroke-dashoffset:0}
+.av-team__groupbox.is-in .av-team__outline rect{animation:av-draw 1.2s .25s cubic-bezier(.45,0,.2,1) both}
+.av-team__groupsygnet{position:absolute;z-index:0;left:-4.5rem;bottom:-3rem;width:clamp(120px,16vw,220px);color:var(--av-lime);opacity:.22;pointer-events:none}
+.av-team__groupbox.is-in .av-sygnet--draw path{animation:av-draw .9s .45s cubic-bezier(.45,0,.2,1) both}
+.av-team__group--bottom img{object-position:50% 50%}
+/* 1.10.2: zlota mgla na brzegach - rozmycie tla pod spodem + zloty nalot, srodek
+   (twarze) ostry. Maska radialna wycina srodek z obu warstw naraz. Linia ::after nad mgla. */
+.av-team__group--bottom::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:radial-gradient(ellipse 75% 85% at 50% 42%,rgba(201,168,106,0) 38%,rgba(201,168,106,.5) 76%,rgba(196,160,101,.85) 100%);
+  -webkit-backdrop-filter:blur(12px) saturate(1.1);backdrop-filter:blur(12px) saturate(1.1);
+  -webkit-mask-image:radial-gradient(ellipse 75% 85% at 50% 42%,transparent 52%,#000 92%);
+          mask-image:radial-gradient(ellipse 75% 85% at 50% 42%,transparent 52%,#000 92%)}
+/* 1.10.3: cale zdjecie w zlocie strony - warstwa "color" daje zloty monochrom,
+   "soft-light" oddaje kontrast. Mgla na brzegach (::before) lezy nad tym. */
+.av-team__tint{position:absolute;inset:0;z-index:1;pointer-events:none;background:#C4A065;mix-blend-mode:color;opacity:.72}
+.av-team__group--bottom::before{z-index:2}
+.av-team__group--bottom::after{z-index:3}
+@media (max-width:720px){.av-team__group--bottom{aspect-ratio:3/2}.av-team__groupbox{margin:2.5rem 10px 0 0}.av-team__outline{top:-10px;left:10px}.av-team__groupsygnet{left:-1.5rem;bottom:-2rem;width:110px}}
+@media (max-width:900px){.av-team__top.has-photo{grid-template-columns:1fr;gap:1.75rem}}
+.av-team__list{display:grid;grid-template-columns:repeat(var(--av-team,5),minmax(0,1fr));gap:clamp(1rem,2vw,1.75rem)}
+.av-team__frame{aspect-ratio:4/5;margin-bottom:1.1rem}
+.av-team__frame img{width:100%;height:100%;object-fit:cover;object-position:center top;mix-blend-mode:multiply}
+.av-team__name{font:400 1.28rem/1.2 var(--av-font-head)}
+.av-team__role{margin-top:.25rem;font-size:.86rem;font-weight:600}
+.av-team__lic{margin-top:.35rem;font-size:.7rem;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--av-accent-ink)}
+.av-team__text{margin-top:.7rem;font-size:.9rem;color:var(--av-ink-soft)}
+@media (max-width:1100px){.av-team__list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){
+  .av-team__list{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--av-pad-x));
+    padding:0 var(--av-pad-x) .5rem;scrollbar-width:none;overscroll-behavior-x:contain}
+  .av-team__list::-webkit-scrollbar{display:none}
+  .av-team__card{flex:0 0 72%;scroll-snap-align:start;scroll-margin-left:var(--av-pad-x)}
+}
+
+/* ---------- Opinie ---------- */
+.av-quotes__head{display:flex;align-items:flex-end;justify-content:space-between;gap:2rem;margin-bottom:clamp(1.5rem,3vw,2.25rem)}
+.av-quotes__head .av-shead{margin-bottom:0}
+.av-quotes__nav{display:flex;align-items:center;gap:.75rem;flex:none}
+.av-quotes__sum{margin-right:.75rem;font-size:.85rem;color:var(--av-ink-soft)}
+.av-quotes__count{min-width:4.5ch;font:500 .95rem/1 var(--av-font-body);font-variant-numeric:tabular-nums;text-align:center}
+.av-arrow{display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border:1px solid var(--av-ink);
+  background:transparent;cursor:pointer;transition:background-color .2s,color .2s,opacity .2s}
+.av-arrow:hover:not(:disabled){background:var(--av-ink);color:var(--av-surface)}
+.av-arrow:disabled{opacity:.3;cursor:default}
+.av-quotes__track{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 3rem) / 3);gap:1.5rem;overflow-x:auto;
+  scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;outline-offset:6px}
+.av-quotes__track::-webkit-scrollbar{display:none}
+.av-quote{display:flex;flex-direction:column;margin:0;padding:clamp(1.4rem,2.4vw,2rem);background:var(--av-surface);border-top:2px solid var(--av-lime);scroll-snap-align:start}
+.av-quote__mark{display:block;height:2.4rem;margin-bottom:.4rem;overflow:hidden;font:400 4.6rem/1 var(--av-font-head);color:var(--av-lime)}
+.av-quote__text p{font-size:.97rem;line-height:1.62}
+.av-quote__text[data-av-clamp]{display:-webkit-box;-webkit-line-clamp:7;-webkit-box-orient:vertical;overflow:hidden}
+.av-quote.is-open .av-quote__text{display:block;-webkit-line-clamp:unset}
+.av-quote__more{align-self:flex-start;min-height:44px;padding:0;border:0;background:none;font-size:.85rem;font-weight:600;
+  color:var(--av-accent-ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.av-quote__who{display:flex;align-items:center;gap:.6rem;margin-top:auto;padding-top:1.1rem;font-weight:600;font-size:.95rem}
+.av-quote__who img{width:36px;height:36px;border-radius:50%}
+.av-quote__src{display:inline-flex;margin-left:auto}
+.av-quotes__all{margin-top:1.6rem}
+.av-quotes__all a{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;font-weight:600;font-size:.92rem;color:var(--av-ink)}
+@media (max-width:1000px){.av-quotes__track{grid-auto-columns:calc((100% - 1.5rem) / 2)}}
+@media (max-width:640px){
+  .av-quotes__head{flex-direction:column;align-items:flex-start}
+  .av-quotes__track{grid-auto-columns:88%;gap:1rem}
+}
+
+/* ---------- FAQ ---------- */
+.av-faq__in{display:grid;grid-template-columns:minmax(0,.82fr) minmax(0,1.18fr);gap:clamp(2rem,6vw,6rem);align-items:start}
+.av-faq__aside{position:sticky;top:calc(var(--av-nav-h) + 2rem)}
+.av-faq__aside .av-shead{margin-bottom:0}
+.av-faq__ask{display:grid;justify-items:start;gap:.9rem;margin-top:2rem;padding:1.5rem;border:1px solid var(--av-line)}
+.av-faq__ask p{font-weight:600}
+.av-faq__ask.has-photo{grid-template-columns:auto minmax(0,1fr);align-items:center;gap:1.25rem}
+.av-faq__ask-body{display:grid;justify-items:start;gap:.9rem}
+.av-faq__item{border-top:1px solid var(--av-line)}
+.av-faq__item:last-child{border-bottom:1px solid var(--av-line)}
+.av-faq__item summary{display:flex;align-items:center;justify-content:space-between;gap:1.5rem;min-height:44px;padding:1.3rem 0;
+  list-style:none;cursor:pointer;font:400 1.17rem/1.35 var(--av-font-head)}
+.av-faq__item summary::-webkit-details-marker{display:none}
+.av-faq__plus{position:relative;flex:none;width:16px;height:16px}
+.av-faq__plus::before,.av-faq__plus::after{content:"";position:absolute;left:0;right:0;top:50%;height:1.5px;margin-top:-.75px;background:var(--av-accent-ink);transition:transform .25s}
+.av-faq__plus::after{transform:rotate(90deg)}
+.av-faq__item[open] .av-faq__plus::after{transform:rotate(0)}
+.av-faq__a{padding:0 2.5rem 1.4rem 0;color:var(--av-ink-soft)}
+.av-faq__a p+p{margin-top:.75rem}
+
+/* ---------- Kontakt ---------- */
+.av-contact__in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,520px);gap:clamp(2rem,6vw,6rem);align-items:start}
+.av-contact__list{display:grid;gap:1.25rem}
+.av-contact__list>div{display:grid;grid-template-columns:110px minmax(0,1fr);gap:1rem;padding-top:1.2rem;border-top:1px solid var(--av-line-dark)}
+.av-contact__list dt{padding-top:.3rem;font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--av-highlight)}
+.av-contact__list dd{color:var(--av-on-dark)}
+.av-contact__list dd a{color:var(--av-on-dark);text-decoration:none}
+.av-contact__list dd a:hover{text-decoration:underline}
+.av-contact__big{font:500 clamp(1.5rem,2.8vw,2.05rem)/1.1 var(--av-font-body);letter-spacing:-.01em}
+.av-contact .av-contact__map{display:flex;align-items:center;gap:.4rem;min-height:44px;color:var(--av-highlight);font-size:.9rem}
+@media (max-width:520px){.av-contact__list>div{grid-template-columns:minmax(0,1fr);gap:.3rem}}
+/* F5 (1.3.0): kamienice Starego Rynku. Blend na opakowaniu, nie na <img>: animacja
+   wejscia tworzy kontekst warstw i odcielaby obraz od tla sekcji. */
+.av-contact__art{margin-top:clamp(2.5rem,5vw,3.5rem);mix-blend-mode:lighten}
+.av-contact__art img{display:block;width:100%;height:auto}
+
+/* ---------- Tekst SEO (pod kontaktem) ---------- */
+.av-seotext{padding-block:clamp(2.75rem,5vw,4rem)}
+.av-seotext .av-h3{max-width:34ch;margin-bottom:1.75rem}
+.av-seotext__grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(1.5rem,3vw,3rem)}
+.av-seotext__grid .av-h5{margin-bottom:.6rem}
+.av-seotext__grid p{font-size:.9rem;line-height:1.72;color:var(--av-ink-soft)}
+
+/* ---------- Stopka ---------- */
+.av-footer{padding:clamp(3rem,6vw,4.5rem) 0 2rem;background:var(--av-surface-dark);color:var(--av-on-dark-soft);font-size:.92rem}
+.av-footer__grid{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(3,minmax(0,.8fr)) minmax(0,1.1fr);gap:2rem}
+.av-footer__brand img{height:64px;width:auto}
+.av-footer__name{font:400 1.5rem/1.2 var(--av-font-head);color:var(--av-on-dark)}
+.av-footer__desc{margin-top:1.25rem;max-width:38ch}
+.av-footer__social{display:flex;gap:.5rem;margin-top:1.4rem}
+.av-footer__social a{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border:1px solid var(--av-line-dark);color:var(--av-on-dark);transition:border-color .2s,color .2s}
+.av-footer__social a:hover{border-color:var(--av-highlight);color:var(--av-highlight)}
+.av-footer__social svg{width:20px;height:20px}
+.av-footer__h{margin-bottom:1rem;font:600 .74rem/1.3 var(--av-font-body);letter-spacing:.2em;text-transform:uppercase;color:var(--av-highlight)}
+.av-footer__col li+li{margin-top:.5rem}
+.av-footer__col a{color:var(--av-on-dark);text-decoration:none;display:inline-block;padding:.15rem 0}
+.av-footer__col a:hover{text-decoration:underline}
+.av-footer__contact li{display:flex;align-items:flex-start;gap:.6rem}
+.av-footer__contact .av-ico{margin-top:.25em;color:var(--av-highlight)}
+.av-footer__meta{margin-top:2.5rem;padding-top:1.5rem;border-top:1px solid var(--av-line-dark);font-size:.78rem;line-height:1.6}
+.av-footer__bar{display:flex;flex-wrap:wrap;justify-content:space-between;gap:.75rem 1.5rem;margin-top:1.1rem;font-size:.8rem}
+.av-footer__legal{display:flex;flex-wrap:wrap;gap:.5rem 1.5rem}
+.av-footer__legal a{color:var(--av-on-dark)}
+.av-footer__credits a{color:var(--av-highlight)}
+@media (max-width:1000px){.av-footer__grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.av-footer__grid{grid-template-columns:minmax(0,1fr)}}
+
+/* ---------- Belka z telefonem (tylko telefon) ---------- */
+.av-callbar{position:fixed;left:0;right:0;bottom:0;z-index:60;display:grid;grid-template-columns:auto minmax(0,1fr);gap:1px;
+  padding-bottom:env(safe-area-inset-bottom);background:var(--av-line-dark);transform:translate3d(0,100%,0);transition:transform .35s cubic-bezier(.3,.7,.2,1)}
+.av-callbar.is-visible{transform:none}
+.av-callbar__btn{display:flex;align-items:center;justify-content:center;gap:.5rem;min-height:58px;padding:0 1.25rem;font-weight:600;font-size:.95rem;text-decoration:none}
+.av-callbar__btn--call{background:var(--av-surface-dark);color:var(--av-on-dark)}
+.av-callbar__btn--call .av-ico{color:var(--av-highlight)}
+.av-callbar__btn--form{background:var(--av-accent);color:var(--av-on-accent)}
+@media (min-width:901px){.av-callbar{display:none!important}}
+@media (max-width:900px){.av-footer{padding-bottom:calc(2rem + 58px)}}
+
+/* ---------- Okno przy wyjsciu ---------- */
+.av-exit{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:1.5rem}
+.av-exit__overlay{position:absolute;inset:0;background:rgba(28,26,23,.74);opacity:0;transition:opacity .3s}
+.av-exit.is-open .av-exit__overlay{opacity:1}
+.av-exit__dialog{position:relative;display:grid;grid-template-columns:290px minmax(0,1fr);width:min(100%,880px);max-height:calc(100vh - 3rem);
+  overflow:auto;overscroll-behavior:contain;background:var(--av-surface);outline:none;opacity:0;transform:translate3d(0,16px,0);transition:opacity .3s,transform .3s}
+.av-exit.is-open .av-exit__dialog{opacity:1;transform:none}
+.av-exit__aside{display:grid;align-content:start;gap:.9rem;padding:2rem 1.75rem;background:var(--av-surface-dark);color:var(--av-on-dark)}
+.av-exit__frame{aspect-ratio:4/5;margin-bottom:.4rem}
+.av-exit__frame img{width:100%;height:100%;object-fit:cover;object-position:var(--av-pos,center top);mix-blend-mode:multiply}
+.av-exit__who{font:400 1.15rem/1.25 var(--av-font-head)}
+.av-exit__tel{display:inline-flex;align-items:center;gap:.5rem;min-height:44px;font-weight:600;font-size:1.1rem;color:var(--av-highlight);text-decoration:none}
+.av-exit__badge{font-size:.82rem;color:var(--av-on-dark-soft)}
+.av-exit__body{padding:clamp(1.75rem,3vw,2.5rem)}
+.av-exit__title{margin-bottom:.75rem;font:400 clamp(1.45rem,2.3vw,1.95rem)/1.2 var(--av-font-head)}
+.av-exit__text{margin-bottom:1.25rem;color:var(--av-ink-soft)}
+.av-exit__close{position:absolute;top:.6rem;right:.6rem;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;
+  border:0;background:var(--av-surface);cursor:pointer}
+@media (max-width:900px){.av-exit__dialog{grid-template-columns:minmax(0,1fr)}.av-exit__aside{display:none}}
+
+/* ---------- 404 i podstrony ---------- */
+.av-404{display:grid;align-items:center;min-height:62vh;text-align:center}
+.av-404__in{max-width:760px}
+.av-404__mark{width:92px;margin:0 auto 1.5rem;color:var(--av-lime)}
+.av-404 .av-eyebrow{justify-content:center}
+.av-404 .av-h1{margin-bottom:1rem}
+.av-404 .av-lead{margin:0 auto 2rem}
+.av-404__actions{display:flex;flex-wrap:wrap;justify-content:center;gap:.8rem}
+.av-404__links{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem 1.75rem;margin-top:2.5rem;font-size:.92rem}
+.av-404__links a{display:inline-block;padding:.6rem 0}
+
+.av-page{padding-block:clamp(2.5rem,6vw,5rem)}
+.av-article{max-width:800px}
+.av-page__title{margin-bottom:2rem;font:400 clamp(2rem,4vw,3rem)/1.12 var(--av-font-head)}
+.av-article .av-prose{max-width:none;color:var(--av-ink)}
+.av-article .av-prose h2,.av-article .av-prose h3{margin:2.25rem 0 .75rem;font-family:var(--av-font-head);font-weight:400;line-height:1.25}
+.av-article .av-prose h2{font-size:1.5rem}
+.av-article .av-prose h3{font-size:1.2rem}
+.av-article .av-prose p,.av-article .av-prose li{color:var(--av-ink-soft)}
+.av-article .av-prose ul,.av-article .av-prose ol{margin:.75rem 0;padding-left:1.25rem;list-style:disc}
+.av-article .av-prose ol{list-style:decimal}
+.av-article .av-prose li+li{margin-top:.35rem}
+.av-article .av-prose a{color:var(--av-accent-ink)}
+
+/* ---------- Szerokosci posrednie ---------- */
+@media (max-width:1000px){
+  .av-leadsec__in,.av-wizja__grid,.av-faq__in,.av-contact__in,.av-strong__top.has-photo{grid-template-columns:minmax(0,1fr)}
+  .av-wizja__grid{grid-template-areas:"aside" "photo" "body"}
+  .av-faq__aside{position:static}
+  .av-strong__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .av-seotext__grid{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:640px){
+  .av-values,.av-strong__grid{grid-template-columns:minmax(0,1fr)}
+  .av-wizja__photo{justify-self:start;width:min(100%,360px);margin-top:0}
+  .av-faq__a{padding-right:0}
+  .av-leadsec__call a{display:block;margin:.3rem 0 0}
+}
+
+
+/* ---------- Sprzedane (od 1.1.0) ---------- */
+.av-sold__list{display:grid;grid-template-columns:repeat(var(--av-sold,3),minmax(0,1fr));gap:clamp(1rem,2.2vw,2rem)}
+.av-sold__frame{position:relative;overflow:hidden;aspect-ratio:4/3;margin-bottom:1.1rem;background:var(--av-surface-dark-alt)}
+.av-sold__frame img{width:100%;height:100%;object-fit:cover}
+.av-sold__frame::after{content:"";position:absolute;inset:10px;border:1px solid rgba(201,168,106,.55);pointer-events:none}
+.av-sold__flag{position:absolute;left:10px;top:10px;z-index:1;display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .8rem;
+  background:var(--av-ink);color:var(--av-highlight);font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.av-sold__flag::before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg)}
+.av-sold__type{font-size:.72rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase;color:var(--av-highlight)}
+.av-sold__title{margin-top:.35rem;font:400 1.3rem/1.25 var(--av-font-head);color:var(--av-on-dark)}
+.av-sold__place{display:flex;align-items:center;gap:.4rem;margin-top:.5rem;font-size:.9rem;color:var(--av-on-dark-soft)}
+.av-sold__place .av-ico{color:var(--av-highlight)}
+@media (max-width:1100px){.av-sold__list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:720px){
+  .av-sold__list{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--av-pad-x));
+    padding:0 var(--av-pad-x) .5rem;scrollbar-width:none;overscroll-behavior-x:contain}
+  .av-sold__list::-webkit-scrollbar{display:none}
+  .av-sold__card{flex:0 0 80%;scroll-snap-align:start;scroll-margin-left:var(--av-pad-x)}
+}
+
+/* ---------- Kamienice (od 1.5.0): jasny pas po ciemnych "Sprzedanych" ---------- */
+.av-kam__top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(1.5rem,4vw,4rem);align-items:end;
+  margin-bottom:clamp(2rem,4vw,3rem)}
+.av-kam__top .av-shead{margin-bottom:0}
+.av-kam__prose{padding-left:clamp(1rem,2vw,1.75rem);border-left:1px solid var(--av-accent)}
+.av-kam__list{display:grid;grid-template-columns:repeat(var(--av-kam,4),minmax(0,1fr));gap:clamp(1rem,2.2vw,2rem)}
+.av-kam__frame{position:relative;overflow:hidden;aspect-ratio:4/3;margin-bottom:1rem;background:var(--av-surface-alt)}
+.av-kam__frame img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.av-kam__frame::after{content:"";position:absolute;inset:10px;border:1px solid rgba(247,243,236,.7);pointer-events:none}
+.av-kam__flag{position:absolute;left:10px;top:10px;z-index:1;display:inline-flex;align-items:center;gap:.5rem;padding:.45rem .8rem;
+  background:var(--av-ink);color:var(--av-highlight);font-size:.7rem;font-weight:600;letter-spacing:.18em;text-transform:uppercase}
+.av-kam__flag::before{content:"";width:6px;height:6px;background:currentColor;transform:rotate(45deg)}
+.av-kam__title{font:400 1.25rem/1.25 var(--av-font-head);color:var(--av-ink)}
+.av-kam__text{margin-top:.5rem;font-size:.92rem;color:var(--av-ink-soft)}
+.av-kam__cta{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem;margin-top:clamp(2rem,4vw,3rem)}
+/* 1.7.0: trzy punkty off market zamiast akapitow, zlota kreska 1 px nad kazdym */
+.av-kam__points{display:grid;gap:clamp(1rem,1.8vw,1.4rem);list-style:none}
+.av-kam__points li{padding-top:clamp(.8rem,1.4vw,1.1rem);border-top:1px solid var(--av-accent)}
+.av-kam__point{margin-bottom:.35rem;font:400 1.2rem/1.25 var(--av-font-head);color:var(--av-ink)}
+.av-kam__points p{font-size:.95rem;line-height:1.55;color:var(--av-ink-soft)}
+.av-kam__more{display:inline-flex;align-items:center;gap:.5em;min-height:44px;margin-left:.6rem;font-weight:600;color:var(--av-ink);
+  text-decoration:underline;text-decoration-color:var(--av-accent);text-underline-offset:.3em}
+.av-kam__more:hover{color:var(--av-accent)}
+@media (hover:hover) and (pointer:fine){.av-kam__card:hover .av-kam__frame img{transform:scale(1.045)}}
+@media (max-width:1100px){.av-kam__list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:900px){.av-kam__top{grid-template-columns:minmax(0,1fr);align-items:start}}
+@media (max-width:720px){
+  .av-kam__list{display:flex;gap:1rem;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1 * var(--av-pad-x));
+    padding:0 var(--av-pad-x) .5rem;scrollbar-width:none;overscroll-behavior-x:contain}
+  .av-kam__list::-webkit-scrollbar{display:none}
+  .av-kam__card{flex:0 0 80%;scroll-snap-align:start;scroll-margin-left:var(--av-pad-x)}
+  .av-kam__more{margin-left:0}
+}
+
+/* ---------- Animacje 1.1.0 (krotko, raz, tylko transform/opacity/kreska) ---------- */
+/* A3: zlote podkreslenie wyroznionych slow w naglowkach H2. Bez JS i przy
+   "ogranicz ruch" stoi od razu; z JS wysuwa sie od lewej, gdy naglowek wjedzie. */
+.av-h2 .av-accent{background:linear-gradient(var(--av-lime),var(--av-lime)) 0 100%/100% 1px no-repeat;padding-bottom:.06em;
+  -webkit-box-decoration-break:clone;box-decoration-break:clone}
+.av-sec--dark .av-h2 .av-accent{background-image:linear-gradient(var(--av-highlight),var(--av-highlight))}
+@keyframes av-underline{from{background-size:0 1px}to{background-size:100% 1px}}
+[data-av-reveal].is-in .av-h2 .av-accent,.av-h2[data-av-reveal].is-in .av-accent{animation:av-underline .7s .3s cubic-bezier(.45,0,.2,1) both}
+
+/* A4: po przelaczeniu porownania wiersze wchodza kaskada, znaki x/check z lekkim "pop". */
+@keyframes av-row{from{opacity:0;transform:translate3d(0,8px,0)}to{opacity:1;transform:none}}
+@keyframes av-pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+.av-vs__panel.is-anim .av-vs__row{animation:av-row .3s calc(var(--r,0) * 40ms) cubic-bezier(.2,.7,.2,1) both}
+.av-vs__panel.is-anim .av-vs__mark svg{animation:av-pop .35s calc(var(--r,0) * 40ms + 80ms) cubic-bezier(.2,.7,.2,1) both}
+
+/* A6: zdjecie w ramce przybliza sie po najechaniu - tylko mysz, na dotyku nic. */
+.av-team__frame img,.av-sold__frame img{transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+@media (hover:hover) and (pointer:fine){
+  .av-team__card:hover .av-team__frame img,.av-sold__card:hover .av-sold__frame img{transform:scale(1.045)}
+}
+
+/* A7: strzalka w przycisku przesuwa sie po najechaniu. */
+.av-btn .av-ico--arrow{transition:transform .2s}
+.av-btn:hover .av-ico--arrow{transform:translate3d(4px,0,0)}
+
+/* iubenda: w main.css drugi raz, z !important - jej arkusz laduje sie pozniej
+   i ma swoistosc 1,1,0 (_STANDARD/08). Tylko plakietka, baner zgod nigdy. */
+.iubenda-cs-brand-badge{display:none !important}
+
+/* ---------- VSL (#wideo, 1.12.0) ----------
+   Okladka 16:9 (<img> z biblioteki mediow) w przycisku, zlota ramka przesunieta
+   w prawo-gore jak oprawa hero. Film otwiera sie w <dialog> (.av-lb, przeniesione
+   z ESTIO 1.12.0). Kwadratowy "play" jak reszta oprawy (radius 0). */
+html.av-lb-open{overflow:hidden}
+.av-lb{width:100vw;max-width:none;height:100dvh;max-height:none;margin:0;padding:0;border:0;background:transparent;color:var(--av-on-dark)}
+.av-lb::backdrop{background:rgba(20,18,15,.96);backdrop-filter:blur(4px)}
+.av-lb[open]{animation:av-lb-in .25s ease-out}
+@keyframes av-lb-in{from{opacity:0}to{opacity:1}}
+.av-lb__in{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%;padding:clamp(3.75rem,6vw,4.5rem) clamp(.75rem,4vw,2rem) clamp(1rem,3vw,2rem)}
+.av-lb__btn{position:absolute;display:flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border:1px solid var(--av-line-dark);
+  background:rgba(28,26,23,.7);color:var(--av-on-dark);cursor:pointer;transition:background-color .2s,border-color .2s,color .2s}
+.av-lb__btn:hover{background:var(--av-accent);border-color:var(--av-accent);color:var(--av-on-accent)}
+.av-lb__btn .av-ico{width:20px;height:20px}
+.av-lb__close{top:clamp(.5rem,2vw,1.25rem);right:clamp(.5rem,2vw,1.25rem)}
+.av-vsl{overflow-x:clip}
+.av-vsl .av-shead{margin-inline:auto}
+.av-vsl__stage{position:relative;max-width:960px;margin:clamp(1.75rem,3.5vw,2.75rem) auto 0}
+.av-vsl__stage::before{content:"";position:absolute;inset:0;transform:translate(clamp(10px,1.6vw,18px),calc(-1 * clamp(10px,1.6vw,18px)));border:1px solid var(--av-accent);pointer-events:none}
+.av-vsl__play{position:relative;display:block;width:100%;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.av-vsl__frame{position:relative;display:block;aspect-ratio:16/9;overflow:hidden;background:var(--av-surface-dark);box-shadow:0 24px 50px rgba(28,26,23,.22)}
+/* Imagify przenosi class na <picture> - styl celuje w <img> przez rodzica. */
+.av-vsl__frame img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.av-vsl__frame::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(28,26,23,0) 55%,rgba(28,26,23,.55));pointer-events:none}
+.av-vsl__icon{position:absolute;left:50%;top:50%;z-index:1;display:flex;align-items:center;justify-content:center;width:5rem;height:5rem;
+  transform:translate(-50%,-50%);background:var(--av-accent);color:var(--av-on-accent);box-shadow:0 0 0 .55rem rgba(196,160,101,.35);transition:transform .25s ease,background-color .25s}
+.av-vsl__icon svg{width:1.9rem;height:1.9rem;margin-left:.2rem}
+.av-vsl__label{position:absolute;left:clamp(.9rem,2vw,1.4rem);bottom:clamp(.8rem,2vw,1.2rem);z-index:1;display:flex;align-items:center;gap:.75rem;
+  font-size:.8rem;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:#fff}
+.av-vsl__dur{padding:.2rem .5rem;font-variant-numeric:tabular-nums;letter-spacing:.06em;background:rgba(28,26,23,.72)}
+.av-vsl__play:focus-visible{outline:none}
+.av-vsl__play:focus-visible .av-vsl__frame{outline:3px solid var(--av-accent);outline-offset:4px}
+@media (hover:hover) and (pointer:fine){
+  .av-vsl__play:hover .av-vsl__frame img{transform:scale(1.03)}
+  .av-vsl__play:hover .av-vsl__icon{transform:translate(-50%,-50%) scale(1.08);background:var(--av-accent-dark)}
+}
+.av-vsl__cta{margin:clamp(1.75rem,3.5vw,2.5rem) 0 0;text-align:center}
+.av-vsl__video{display:block;width:min(100%,1280px,calc((100dvh - 6.5rem) * 16 / 9));height:auto;aspect-ratio:16/9;margin-inline:auto;background:#000}
+.av-vsl__video:focus:not(:focus-visible){outline:none}
+@media (max-width:700px){
+  .av-vsl__icon{width:3.75rem;height:3.75rem;box-shadow:0 0 0 .4rem rgba(196,160,101,.35)}
+  .av-vsl__icon svg{width:1.45rem;height:1.45rem}
+  .av-vsl__label{font-size:.7rem;letter-spacing:.12em}
+  .av-vsl__cta .av-btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){.av-lb[open]{animation:none}.av-vsl__frame img,.av-vsl__icon{transition:none}}
